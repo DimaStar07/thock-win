@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Large portable binaries (built by build.ps1 / build-installer.ps1, not committed)
+dist/ThockWin.exe
+dist/*.zip
+dist/*.exe
+
+# IDE / OS
+.vs/
+*.suo
+Thumbs.db
+desktop.ini
+
+# Local test artifacts
+*.wav.tmp
