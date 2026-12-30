@@ -75,6 +75,7 @@ namespace ThockWin.UI
 
         public MainForm(bool startMinimized, string startupCommand = "")
         {
+            Log.Info($"MainForm ctor: startMinimized={startMinimized}");
             _startMinimized = startMinimized;
             _startupCommand = startupCommand ?? "";
             // All coordinates below are designed at 96 DPI. GDI+ already renders point-sized
@@ -138,6 +139,18 @@ namespace ThockWin.UI
             Load += (s, e) =>
             {
                 InitRuntime();
+                Log.Info($"UI Load: startMinimized={_startMinimized} visible={Visible} windowState={WindowState}");
+                // For a normal (non-minimized) launch, make sure the window is actually shown.
+                // Some DPI/relayout sequences can leave the form created-but-hidden; force Show()
+                // so the user always sees the window on a plain double-click launch.
+                if (!_startMinimized && !Visible)
+                {
+                    ShowInTaskbar = true;
+                    Show();
+                    WindowState = FormWindowState.Normal;
+                    Activate();
+                    Log.Info($"UI Load: forced Show() -> visible={Visible}");
+                }
             };
             FormClosing += OnFormClosing;
             Resize += (s, e) =>
