@@ -65,6 +65,11 @@ namespace ThockWin.UI
         private bool _loadingUi;
         private bool _exiting;
         private float _scale = 1f;
+        // Guard against the minimize→tray handler firing on spurious Resize/Minimized events
+        // (DPI relayout, Show() on a still-minimized form, etc.) which would hide the window
+        // before the user ever sees it. Set true once the form has actually been shown.
+        private bool _everShown;
+        private DateTime _lastShowTime = DateTime.MinValue;
         private PipeServer _pipe;
         private GlobalHotkey _hotkey;
 
@@ -137,9 +142,13 @@ namespace ThockWin.UI
             FormClosing += OnFormClosing;
             Resize += (s, e) =>
             {
-                if (!_showingFromTray && WindowState == FormWindowState.Minimized) HideToTray();
+                // Only minimise-to-tray when the user actually minimises an already-shown window.
+                // Spurious Minimized events (DPI relayout, Show() of a still-minimized form) must
+                // not hide the window before the user ever sees it.
+                if (!_showingFromTray && _everShown && WindowState == FormWindowState.Minimized) HideToTray();
                 ResizeControls();
             };
+            Shown += (s, e) => { _everShown = true; _lastShowTime = DateTime.Now; };
             Move += (s, e) => SaveWindowBounds();
 
             _tick = new System.Windows.Forms.Timer { Interval = 1000 };
